@@ -249,3 +249,13 @@ test('suivis : récents limités à 3 entrées', async () => {
   const rows = (api.__suivis().match(/class="suivi-row"/g) || []).length;
   assert.equal(rows, 3, `${rows} lignes récents`);
 });
+
+test('searchHubIndex : un pilote trouvé par match fort n\'est pas dupliqué par la passe fuzzy', () => {
+  const { run } = makeEnv(api403);
+  const api = run();
+  const idx = { pilots: [{ n: 'Lohen ALLIOD', c: 'MONTME', e: 1 }, { n: 'Pierre VELGHE', c: 'BEYNOS', e: 8 }], clubs: {} };
+  for (const q of ['alliod', 'velghe', 'lohen alliod']) {
+    const names = api.searchHubIndex(q, idx).filter(r => r.kind === 'pilot').map(r => r.name);
+    assert.equal(new Set(names).size, names.length, q + ' : ' + names.join(' | '));
+  }
+});
